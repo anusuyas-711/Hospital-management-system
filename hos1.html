@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>GR Hospital</title>
+
+<style>
+body{
+    font-family: Arial, sans-serif;
+    margin:0;
+    background:#f4f6f9;
+    text-align:center;
+}
+h1{
+    background:#e600ff;
+    color:white;
+    padding:15px;
+}
+.nav button{
+    padding:10px 15px;
+    margin:5px;
+    border:none;
+    background:#28a745;
+    color:white;
+    cursor:pointer;
+}
+.section{
+    margin:20px;
+}
+.hidden{
+    display:none;
+}
+.card{
+    display:inline-block;
+    background:white;
+    padding:20px;
+    margin:10px;
+    width:180px;
+    box-shadow:0 0 10px rgba(0,0,0,0.1);
+}
+input, select{
+    padding:8px;
+    margin:5px;
+}
+button{
+    padding:8px 12px;
+    cursor:pointer;
+}
+table{
+    margin:auto;
+    margin-top:15px;
+    border-collapse:collapse;
+    width:80%;
+}
+table, th, td{
+    border:1px solid #ccc;
+    padding:10px;
+}
+</style>
+</head>
+
+<body>
+
+<h1>🏥 GR Hospital</h1>
+
+<div class="nav">
+    <button onclick="showSection('dashboard')">Dashboard</button>
+    <button onclick="showSection('patients')">Patients</button>
+    <button onclick="showSection('doctors')">Doctors</button>
+    <button onclick="showSection('appointments')">Appointments</button>
+    <button onclick="showSection('billing')">Billing</button>
+</div>
+
+<!-- Dashboard -->
+<div id="dashboard" class="section">
+    <div class="card">
+        <h3>Total Patients</h3>
+        <p id="totalPatients">0</p>
+    </div>
+    <div class="card">
+        <h3>Total Doctors</h3>
+        <p id="totalDoctors">0</p>
+    </div>
+    <div class="card">
+        <h3>Total Appointments</h3>
+        <p id="totalAppointments">0</p>
+    </div>
+</div>
+
+<!-- Patients -->
+<div id="patients" class="section hidden">
+    <h2>Manage Patients</h2>
+
+    <input type="text" id="patientName" placeholder="Patient Name">
+    <input type="number" id="patientAge" placeholder="Age">
+    <input type="text" id="patientDisease" placeholder="Disease">
+    <button onclick="addPatient()">Add</button>
+
+    <br>
+    <input type="text" id="searchBox" placeholder="Search Patient" onkeyup="searchPatient()">
+
+    <table>
+        <thead>
+            <tr>
+                <th>Name</th>
+                <th>Age</th>
+                <th>Disease</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+        <tbody id="patientList"></tbody>
+    </table>
+</div>
+
+<!-- Doctors -->
+<div id="doctors" class="section hidden">
+    <h2>Manage Doctors</h2>
+
+    <input type="text" id="doctorName" placeholder="Doctor Name">
+    <input type="text" id="doctorSpec" placeholder="Specialization">
+    <button onclick="addDoctor()">Add</button>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Name</th>
+                <th>Specialization</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+        <tbody id="doctorList"></tbody>
+    </table>
+</div>
+
+<!-- Appointments -->
+<div id="appointments" class="section hidden">
+    <h2>Book Appointment</h2>
+
+    <select id="appointmentPatient"></select>
+    <select id="appointmentDoctor"></select>
+    <input type="date" id="appointmentDate">
+    <button onclick="bookAppointment()">Book</button>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Patient</th>
+                <th>Doctor</th>
+                <th>Date</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+        <tbody id="appointmentList"></tbody>
+    </table>
+</div>
+
+<script>
+let patients = JSON.parse(localStorage.getItem("patients")) || [];
+let doctors = JSON.parse(localStorage.getItem("doctors")) || [];
+let appointments = JSON.parse(localStorage.getItem("appointments")) || [];
+
+function saveData(){
+    localStorage.setItem("patients", JSON.stringify(patients));
+    localStorage.setItem("doctors", JSON.stringify(doctors));
+    localStorage.setItem("appointments", JSON.stringify(appointments));
+}
+
+function showSection(id){
+    document.querySelectorAll(".section").forEach(sec=>sec.classList.add("hidden"));
+    document.getElementById(id).classList.remove("hidden");
+    updateDashboard();
+}
+
+function updateDashboard(){
+    totalPatients.innerText = patients.length;
+    totalDoctors.innerText = doctors.length;
+    totalAppointments.innerText = appointments.length;
+}
+
+function addPatient(){
+    let name = patientName.value;
+    let age = patientAge.value;
+    let disease = patientDisease.value;
+
+    if(name && age && disease){
+        patients.push({name, age, disease});
+        saveData();
+        renderPatients();
+        updateDropdowns();
+        patientName.value = "";
+        patientAge.value = "";
+        patientDisease.value = "";
+    }
+}
+
+function renderPatients(){
+    patientList.innerHTML="";
+    patients.forEach((p,i)=>{
+        patientList.innerHTML += `
+        <tr>
+            <td>${p.name}</td>
+            <td>${p.age}</td>
+            <td>${p.disease}</td>
+            <td><button onclick="deletePatient(${i})">Delete</button></td>
+        </tr>`;
+    });
+    updateDashboard();
+}
+
+function deletePatient(i){
+    patients.splice(i,1);
+    saveData();
+    renderPatients();
+    updateDropdowns();
+}
+
+function searchPatient(){
+    let value = searchBox.value.toLowerCase();
+    Array.from(patientList.rows).forEach(row=>{
+        row.style.display = row.innerText.toLowerCase().includes(value) ? "" : "none";
+    });
+}
+
+function addDoctor(){
+    let name = doctorName.value;
+    let spec = doctorSpec.value;
+
+    if(name && spec){
+        doctors.push({name, spec});
+        saveData();
+        renderDoctors();
+        updateDropdowns();
+        doctorName.value="";
+        doctorSpec.value="";
+    }
+}
+
+function renderDoctors(){
+    doctorList.innerHTML="";
+    doctors.forEach((d,i)=>{
+        doctorList.innerHTML += `
+        <tr>
+            <td>${d.name}</td>
+            <td>${d.spec}</td>
+            <td><button onclick="deleteDoctor(${i})">Delete</button></td>
+        </tr>`;
+    });
+    updateDashboard();
+}
+
+function deleteDoctor(i){
+    doctors.splice(i,1);
+    saveData();
+    renderDoctors();
+    updateDropdowns();
+}
+
+function bookAppointment(){
+    let patient = appointmentPatient.value;
+    let doctor = appointmentDoctor.value;
+    let date = appointmentDate.value;
+
+    if(patient && doctor && date){
+        appointments.push({patient, doctor, date});
+        saveData();
+        renderAppointments();
+        appointmentDate.value="";
+    }
+}
+
+function renderAppointments(){
+    appointmentList.innerHTML="";
+    appointments.forEach((a,i)=>{
+        appointmentList.innerHTML += `
+        <tr>
+            <td>${a.patient}</td>
+            <td>${a.doctor}</td>
+            <td>${a.date}</td>
+            <td><button onclick="deleteAppointment(${i})">Delete</button></td>
+        </tr>`;
+    });
+    updateDashboard();
+}
+
+function deleteAppointment(i){
+    appointments.splice(i,1);
+    saveData();
+    renderAppointments();
+}
+
+function updateDropdowns(){
+    appointmentPatient.innerHTML = patients.map(p=><option>${p.name}</option>).join("");
+    appointmentDoctor.innerHTML = doctors.map(d=><option>${d.name}</option>).join("");
+}
+
+renderPatients();
+renderDoctors();
+renderAppointments();
+updateDropdowns();
+updateDashboard();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title> GR Hospital Admin Portal</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial;
+            background: linear-gradient(135deg, #36d1dc, #5b86e5);
+        }
+
+        h2 {
+            text-align: center;
+        }
+
+        /* LOGIN */
+        #loginPage {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+
+        .login-box {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            width: 250px;
+            text-align: center;
+        }
+
+        input {
+            width: 90%;
+            padding: 8px;
+            margin: 5px 0;
+        }
+
+        button {
+            padding: 10px;
+            background: #5b86e5;
+            color: white;
+            border: none;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 10px;
+        }
+
+        button:hover {
+            background: #36d1dc;
+        }
+
+        /* DASHBOARD */
+        #dashboard {
+            display: none;
+            padding: 20px;
+        }
+
+        .nav {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .nav button {
+            width: auto;
+            padding: 10px 15px;
+        }
+
+        .section {
+            display: none;
+            background: white;
+            padding: 15px;
+            border-radius: 10px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        table, th, td {
+            border: 1px solid gray;
+        }
+
+        th, td {
+            padding: 10px;
+            text-align: center;
+        }
+    </style>
+</head>
+
+<body>
+
+<!-- LOGIN PAGE -->
+<div id="loginPage">
+    <div class="login-box">
+        <h2>Admin Login</h2>
+        <input type="text" id="username" placeholder="Username"><br>
+        <input type="password" id="password" placeholder="Password"><br>
+        <button onclick="login()">Login</button>
+    </div>
+</div>
+
+<!-- DASHBOARD -->
+<div id="dashboard">
+    <h2>GR Hospital Admin Dashboard</h2>
+
+    <div class="nav">
+        <button onclick="showSection('viewPatients')">View Patients</button>
+        <button onclick="showSection('appointments')">Appointmments</button>
+        <button onclick="showSection('bills')">Bills</button>
+        <button onclick="logout()">Logout</button>
+    </div>
+
+
+    <!-- VIEW PATIENTS -->
+    <div id="viewPatients" class="section">
+        <h3>Patient List</h3>
+        <table id="patientTable">
+            <tr>
+                <th>Name</th>
+                <th>Age</th>
+                <th>Blood Group</th>
+                <th>Problem</th>
+                <th>Address</th>
+                <th>Contact</th>
+            </tr>
+        </table>
+    </div>
+    <div id="appointments" class="section">
+    <h3>Appointment List</h3>
+    <table id="appointmentTable">
+        <tr>
+            <th>Patient Name</th>
+            <th>Doctor Name</th>
+            <th>Date</th>
+            <th>Time</th>
+            <th>Action</th>
+        </tr>
+    </table>
+</div>
+<div id="bills" class="section">
+    <h3>Billing Details</h3>
+    <table id="billTable">
+        <tr>
+            <th>Patient Name</th>
+            <th>Amount</th>
+            <th>Payment Method</th>
+            <th>Status</th>
+        </tr>
+    </table>
+</div>
+</div>
+    <script>
+    // Preloaded patient data
+    let patients = [
+        {
+            name: "Ravi Kumar",
+            age: 35,
+            blood: "O+",
+            problem: "Fever",
+            address: "Royapettai Chennai",
+            contact: "9876543210"
+        },
+        {
+            name: "Priya Sharma",
+            age: 28,
+            blood: "A+",
+            problem: "Headache",
+            address: "Pallavaram Chennai-65",
+            contact: "9123456780"
+        },
+        {
+            name: "Sathya",
+            age: 29,
+            blood: "B+",
+            problem: "Stomach pain",
+            address: "Annanagar Chennai-63",
+            contact: "7498213400"      
+        },
+        {
+            name: "Vijay",
+            age: 32,
+            blood: "A1+",
+            problem: "Fever",
+            address: "Pammal Chennai-68",
+            contact: "7395853410"
+        },
+        {
+            name: "Surya",
+            age: 33,
+            blood: "AB+",
+            problem: "Throat Pain",
+            address: "Nanganallur Chennai-61",
+            contact: "8228244024"
+        },
+        {
+            name: "Chithra",
+            age: 26,
+            blood: "O+",
+            problem: "Cold",
+            address: "Madipakkam Chennai-63",
+            contact: "9536136325"
+        },
+        {
+            name: "Arun Kumar",
+            age: 35,
+            blood: "AB-",
+            problem: "Diabetes",
+            address: "Velachery Chennai-67",
+            contact: "7391235610",
+        },
+        {
+            name: "Narayanan",
+            age: 49,
+            blood: "O-",
+            problem: "Fever",
+            address: "Koyambedu Chennai-81",
+            contact: "9789356785",
+        },
+        {
+            name: "Malar",
+            age: 20,
+            blood: "A+",
+            problem: "Pcod",
+            address: "Meenambakam Chennai-61",
+            contact: "1267854309",
+        },
+        {
+            name: "Lakshmi",
+            age: 38,
+            blood: "B+",
+            problem: "Fever",
+            address: "Madipakkam Chennai-69",
+            contact: "7452980312",
+        }
+    ];
+    let appointments = [
+    {
+        patient: "Ravi Kumar",
+        doctor: "Dr. Ram",
+        date: "2026-04-02",
+        time: "10:00 AM"
+    },
+    {
+        patient: "Priya Sharma",
+        doctor: "Dr. Sangeetha",
+        date: "2026-04-02",
+        time: "11:30 AM"
+    },
+    {
+        patient: "Sathya",
+        doctor: "Dr. Kumar",
+        date: "2026-04-03",
+        time: "02:00 PM"
+    },
+    {
+        patient: "Vijay",
+        doctor: "Dr. Mohammad kasim",
+        date: "2026-04-03",
+        time: "11:00 PM"
+    },
+    {
+        patient: "Surya",
+        doctor: "Dr. Kavya",
+        date: "2026-04-02",
+        time: "10:00 PM"
+    },
+    {
+        patient: "Chithra",
+        doctor: "Dr. Anitha",
+        date: "2026-04-03",
+        time: "5:00 PM"
+    },
+    {
+        patient: "Arun Kumar",
+        doctor: "Dr. Kumaran",
+        date: "2026-04-07",
+        time: "4:00 PM"
+    },
+    {
+        patient: "Narayanan",
+        doctor: "Dr. Praveen",
+        date: "2026-04-03",
+        time: "10:00 AM"
+    },
+    {
+        patient: "Malar",
+        doctor: "Dr. Sangeetha",
+        date: "2026-04-06",
+        time: "11:00 AM",
+    },
+    {
+        patient: "Lakshmi",
+        doctor: "Dr. Kumar",
+        date: "2026-04-07",
+        time: "5:00 PM",
+    }
+];
+let bills = JSON.parse(localStorage.getItem("bills")) || [];
+
+    function login() {
+        let user = document.getElementById("username").value;
+        let pass = document.getElementById("password").value;
+
+        if (user === "admin" && pass === "1234") {
+            localStorage.setItem("adminLoggedIn","true");
+            document.getElementById("loginPage").style.display = "none";
+            document.getElementById("dashboard").style.display = "block";
+        } else {
+            alert("Invalid Login");
+        }
+    }
+
+    function logout() {
+        localStorage.removeItem("adminLoggedIn");
+        location.reload();
+    }
+    function showSection(id) {
+    let sections = document.getElementsByClassName("section");
+    for (let sec of sections) {
+        sec.style.display = "none";
+    }
+
+    document.getElementById(id).style.display = "block";
+
+    if (id === "viewPatients") {
+        displayPatients();
+    }
+
+    if (id === "appointments") {
+        displayAppointments();
+    }
+
+    if (id === "bills") {
+        displayBills();
+    }
+}
+function displayPatients() {
+    let table = document.getElementById("patientTable");
+
+    table.innerHTML = `
+        <tr>
+            <th>Name</th>
+            <th>Age</th>
+            <th>Gender</th>
+            <th>Contact</th>
+            <th>Problem</th>
+            <th>Address</th>
+            <th>Date</th>
+            <th>Time</th>
+        </tr>
+    `;
+
+    // 👉 Get from localStorage
+    let patients = JSON.parse(localStorage.getItem("patients")) || [];
+
+    patients.forEach((p) => {
+        let row = `
+            <tr>
+                <td>${p.name}</td>
+                <td>${p.age}</td>
+                <td>${p.gender}</td>
+                <td>${p.contact}</td>
+                <td>${p.problem}</td>
+                <td>${p.address}</td>
+                <td>${p.date}</td>
+                <td>${p.time}</td>
+            </tr>
+        `;
+        table.innerHTML += row;
+    });
+}
+function displayAppointments() {
+    let table = document.getElementById("appointmentTable");
+
+    table.innerHTML = `
+        <tr>
+            <th>Patient Name</th>
+            <th>Doctor Name</th>
+            <th>Date</th>
+            <th>Time</th>
+            <th>Action</th>
+        </tr>
+    `;
+
+    // 👉 Get from localStorage
+    let appointments = JSON.parse(localStorage.getItem("appointments")) || [];
+
+    appointments.forEach((a, index) => {
+        let row = `
+            <tr>
+                <td>${a.patient}</td>
+                <td>${a.doctor}</td>
+                <td>${a.date}</td>
+                <td>${a.time}</td>
+                <td><button onclick="deleteAppointment(${index})">Delete</button></td>
+            </tr>
+        `;
+        table.innerHTML += row;
+    });
+}
+function deleteAppointment(index) { 
+    let appointments = JSON.parse(localStorage.getItem("appointments")) || [];
+    appointments.splice(index, 1);
+    localStorage.setItem("appointments", JSON.stringify(appointments));
+    displayAppointments();
+}
+function displayBills() {
+    let table = document.getElementById("billTable");
+    let bills = JSON.parse(localStorage.getItem("bills")) || [];
+
+
+    table.innerHTML = `
+        <tr>
+            <th>Patient Name</th>
+            <th>Amount</th>
+            <th>Payment Method</th>
+            <th>Status</th>
+        </tr>
+    `;
+
+    bills.forEach((b) => {
+        let row = `
+            <tr>
+                <td>${b.name}</td>
+                <td>${b.amount}</td>
+                <td>${b.method}</td>
+                <td>${b.status}</td>
+            </tr>
+        `;
+        table.innerHTML += row;
+    });
+}
+window.onload = function () {
+    let isLoggedIn = localStorage.getItem("adminLoggedIn");
+
+    if (isLoggedIn === "true") {
+        document.getElementById("loginPage").style.display = "none";
+        document.getElementById("dashboard").style.display = "block";
+        showSection("bills");
+
+        // 🔥 LOAD ALL DATA AFTER REFRESH
+        displayPatients();
+        displayAppointments();
+        displayBills();
+    }
+};
+    
+
+</script>
+
+</body>
+</html>
